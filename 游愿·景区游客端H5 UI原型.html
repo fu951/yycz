@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#7C3AED">
+<title>游愿 · 景区共创社交</title>
+<style>
+:root{
+  --bg:#F6F4FC;--surface:#FFFFFF;--surface-2:#F0ECFF;--ink:#1E1B2E;--dim:#8B85A0;
+  --line:#E8E4F2;--key:#7C3AED;--key-light:#A78BFA;--key-bg:#F3EEFF;--pink:#EC4899;
+  --blue:#3B82F6;--r:16px;--r-sm:10px;--ease:cubic-bezier(.22,.75,.3,1);--tab:64px;
+  --frame:#FFFFFF;--frame-2:#D8CCF5;--stage-1:#EDE9FE;--stage-2:#C4B5FD;
+  --halo-1:#7C3AED;--halo-2:#EC4899;--halo-a:.28;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:-apple-system,"PingFang SC","Nunito","Hiragino Sans GB",system-ui,sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:24px}
+img,svg{display:block;max-width:100%}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% 8%,var(--stage-1),var(--stage-2) 72%)}
+.stage::before{content:"";position:absolute;inset:-18%;z-index:0;pointer-events:none;
+  opacity:var(--halo-a);filter:blur(90px);
+  background:radial-gradient(38% 30% at 22% 24%,var(--halo-1),transparent 70%),
+             radial-gradient(42% 34% at 78% 74%,var(--halo-2),transparent 70%)}
+#app{position:relative;z-index:1;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+@media(min-width:760px){
+  #app{width:390px;height:min(844px,86vh);border-radius:44px;
+    box-shadow:0 0 0 11px var(--frame),0 0 0 13px var(--frame-2),0 44px 100px rgba(124,58,237,.28)}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:112px;height:26px;border-radius:15px;background:var(--frame);z-index:60}
+}
+@media(max-width:759px){.notch{display:none}.stage::before{display:none}}
+.statusbar{position:absolute;top:0;left:0;right:0;z-index:55;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+  font-size:13px;font-weight:600;color:var(--ink)}
+.sb-r{display:flex;align-items:center;gap:5px}
+.sb-r i{display:block;background:currentColor;border-radius:1px}
+.sb-r .sig{width:15px;height:10px;clip-path:polygon(0 72%,18% 72%,18% 100%,0 100%,0 72%,27% 46%,45% 46%,45% 100%,27% 100%,27% 46%,54% 22%,72% 22%,72% 100%,54% 100%,54% 22%,82% 0,100% 0,100% 100%,82% 100%)}
+.sb-r .wifi{width:14px;height:10px;clip-path:polygon(50% 100%,32% 74%,68% 74%,50% 100%,50% 66%,20% 40%,28% 30%,72% 30%,80% 40%,50% 66%,50% 24%,8% 12%,14% 2%,86% 2%,92% 12%)}
+.sb-r .bat{width:22px;height:11px;border-radius:3px;position:relative;box-shadow:inset 0 0 0 1px currentColor}
+.sb-r .bat::before{content:"";position:absolute;inset:2px;width:64%;background:currentColor;border-radius:1px}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:50;
+  padding:calc(env(safe-area-inset-top) + 48px) 20px 12px;
+  display:flex;align-items:center;gap:12px;background:var(--bg)}
+.topbar .title{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.topbar .subtitle{font-size:12px;color:var(--dim);margin-top:1px}
+.topbar .actions{margin-left:auto;display:flex;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+#flow{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:calc(env(safe-area-inset-top) + 104px) 16px calc(var(--tab) + env(safe-area-inset-bottom) + 16px)}
+#flow::-webkit-scrollbar{display:none}
+.panel[hidden]{display:none}
+.banner{position:relative;border-radius:var(--r);overflow:hidden;height:130px;margin-bottom:14px;
+  background:linear-gradient(135deg,#7C3AED 0%,#A78BFA 50%,#EC4899 100%)}
+.banner .bn-content{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.banner .bn-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;
+  background:rgba(255,255,255,.25);backdrop-filter:blur(4px);width:fit-content;margin-bottom:8px}
+.banner .bn-title{font-size:18px;font-weight:800;line-height:1.3}
+.banner .bn-sub{font-size:12px;opacity:.85;margin-top:3px}
+.banner .dots{position:absolute;bottom:10px;right:14px;display:flex;gap:4px}
+.banner .dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.banner .dots span.on{background:#fff;width:16px;border-radius:3px}
+.sort-bar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.sort-bar .seg{display:flex;background:var(--surface);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.sort-bar .seg button{padding:6px 14px;border-radius:999px;font-size:13px;color:var(--dim);font-weight:600}
+.sort-bar .seg button.on{background:var(--key);color:#fff}
+.topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px}
+.topics::-webkit-scrollbar{display:none}
+.topics .chip{flex:0 0 auto;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:var(--surface);border:1px solid var(--line);color:var(--dim)}
+.topics .chip.on{background:var(--key-bg);border-color:var(--key-light);color:var(--key)}
+.post{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.post .post-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:14px;font-weight:700;color:#fff}
+.avatar.a1{background:linear-gradient(135deg,#7C3AED,#A78BFA)}
+.avatar.a2{background:linear-gradient(135deg,#EC4899,#F472B6)}
+.avatar.a3{background:linear-gradient(135deg,#3B82F6,#60A5FA)}
+.avatar.a4{background:linear-gradient(135deg,#F59E0B,#FBBF24)}
+.post .meta{flex:1;min-width:0}
+.post .name{font-size:14px;font-weight:700}
+.post .time{font-size:11.5px;color:var(--dim)}
+.post .topic-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--key-bg);color:var(--key)}
+.post .post-title{font-size:15.5px;font-weight:700;margin-bottom:6px;line-height:1.4}
+.post .post-body{font-size:13.5px;color:#4A4560;line-height:1.6;margin-bottom:10px}
+.post .post-img{border-radius:var(--r-sm);height:140px;margin-bottom:10px;
+  background:linear-gradient(135deg,#DDD6FE,#FCE7F3);display:grid;place-items:center;color:var(--key);font-size:13px}
+.post .post-actions{display:flex;gap:18px;padding-top:10px;border-top:1px solid var(--line)}
+.post .act{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--dim)}
+.post .act svg{width:16px;height:16px}
+.post .act.liked{color:var(--pink)}
+.post .act.liked svg{fill:var(--pink);stroke:var(--pink)}
+.fab{position:absolute;right:18px;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 24px);z-index:45;
+  width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--key),var(--pink));
+  display:grid;place-items:center;color:#fff;box-shadow:0 8px 24px rgba(124,58,237,.4)}
+.fab svg{width:24px;height:24px}
+.app-search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:10px 16px;margin-bottom:18px;font-size:13.5px;color:var(--dim)}
+.app-search svg{width:16px;height:16px;flex:none}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-bottom:22px}
+.app-item{display:flex;flex-direction:column;align-items:center;gap:7px}
+.app-icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.app-icon svg{width:24px;height:24px}
+.app-icon.i1{background:linear-gradient(135deg,#7C3AED,#A78BFA)}
+.app-icon.i2{background:linear-gradient(135deg,#EC4899,#F472B6)}
+.app-icon.i3{background:linear-gradient(135deg,#3B82F6,#60A5FA)}
+.app-icon.i4{background:linear-gradient(135deg,#10B981,#34D399)}
+.app-icon.i5{background:linear-gradient(135deg,#F59E0B,#FBBF24)}
+.app-icon.i6{background:linear-gradient(135deg,#EF4444,#F87171)}
+.app-icon.i7{background:linear-gradient(135deg,#06B6D4,#22D3EE)}
+.app-icon.i8{background:linear-gradient(135deg,#8B5CF6,#A78BFA)}
+.app-label{font-size:12px;font-weight:600;color:var(--ink);text-align:center}
+.section-title{font-size:15px;font-weight:800;margin:18px 0 12px;display:flex;align-items:center;gap:6px}
+.section-title .more{margin-left:auto;font-size:12px;color:var(--dim);font-weight:500}
+.recent-card{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:10px;border:1px solid var(--line);
+  display:flex;align-items:center;gap:12px}
+.recent-card .rc-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.recent-card .rc-info{flex:1;min-width:0}
+.recent-card .rc-name{font-size:14px;font-weight:700}
+.recent-card .rc-desc{font-size:12px;color:var(--dim)}
+.contact-search{display:flex;align-items:center;gap:8px;background:var(--surface);
+  border:1.5px solid var(--key);border-radius:999px;padding:10px 16px;margin-bottom:16px;font-size:13.5px;color:var(--dim)}
+.contact-search svg{width:16px;height:16px;flex:none;color:var(--key)}
+.friend-rec{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:14px;border:1px solid var(--line)}
+.friend-rec .fr-title{font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.friend-rec .fr-list{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none}
+.friend-rec .fr-list::-webkit-scrollbar{display:none}
+.fr-card{flex:0 0 auto;text-align:center;width:64px}
+.fr-card .avatar{width:52px;height:52px;margin:0 auto 6px}
+.fr-card .fr-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-card .fr-add{margin-top:6px;width:24px;height:24px;border-radius:50%;background:var(--key-bg);
+  display:grid;place-items:center;margin:6px auto 0;color:var(--pink)}
+.fr-card .fr-add svg{width:14px;height:14px;fill:var(--pink)}
+.req-card{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:14px;border:1px solid var(--line);
+  display:flex;align-items:center;gap:12px}
+.req-card .req-info{flex:1;min-width:0}
+.req-card .req-name{font-size:14px;font-weight:700}
+.req-card .req-msg{font-size:12px;color:var(--dim)}
+.req-card .req-actions{display:flex;gap:8px}
+.req-card .btn-accept{padding:6px 14px;border-radius:999px;background:var(--key);color:#fff;font-size:12px;font-weight:600}
+.req-card .btn-reject{padding:6px 14px;border-radius:999px;background:var(--surface-2);color:var(--dim);font-size:12px;font-weight:600}
+.contact-list .cl-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.contact-list .cl-item:last-child{border-bottom:0}
+.cl-item .cl-info{flex:1;min-width:0}
+.cl-item .cl-name{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.cl-item .cl-msg{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cl-item .cl-right{text-align:right;flex:none}
+.cl-item .cl-time{font-size:11px;color:var(--dim)}
+.cl-item .badge{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--pink);color:#fff;font-size:10.5px;font-weight:700;line-height:18px;text-align:center;margin-top:4px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:50;height:var(--tab);
+  padding-bottom:env(safe-area-inset-bottom);display:flex;align-items:stretch;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-size:10.5px;color:var(--dim);font-weight:600}
+.tabbar button.on{color:var(--key)}
+.tabbar button svg{width:22px;height:22px}
+.page{position:absolute;inset:0;z-index:80;background:var(--bg);transform:translateX(100%);
+  transition:transform .32s var(--ease);display:flex;flex-direction:column}
+.page.on{transform:translateX(0)}
+.page .page-top{position:relative;z-index:5;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.page .page-top .back{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.page .page-top .back svg{width:18px;height:18px}
+.page .page-top .pt-title{font-size:17px;font-weight:800;flex:1}
+.page .page-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:16px}
+.page .page-body::-webkit-scrollbar{display:none}
+.chat-page .page-top{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(236,72,153,.08));border-bottom:0}
+.chat-body{flex:1;overflow-y:auto;padding:16px;background:linear-gradient(160deg,#DBEAFE 0%,#FCE7F3 50%,#F3E8FF 100%);scrollbar-width:none}
+.chat-body::-webkit-scrollbar{display:none}
+.msg-row{display:flex;gap:8px;margin-bottom:14px;align-items:flex-end}
+.msg-row.me{flex-direction:row-reverse}
+.msg-row .avatar{width:32px;height:32px;font-size:12px}
+.bubble{max-width:72%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;word-break:break-word}
+.bubble.them{background:#fff;color:var(--ink);border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.bubble.me{background:linear-gradient(135deg,var(--key),#9333EA);color:#fff;border-bottom-right-radius:4px}
+.bubble .read-tag{font-size:10px;opacity:.7;margin-top:4px;text-align:right}
+.chat-input{display:flex;align-items:center;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.chat-input .ci-field{flex:1;background:var(--surface-2);border-radius:999px;padding:10px 16px;font-size:13.5px;color:var(--dim)}
+.chat-input .ci-btn{width:38px;height:38px;border-radius:50%;background:var(--key);display:grid;place-items:center;color:#fff}
+.chat-input .ci-btn svg{width:18px;height:18px}
+.chat-input .ci-icon{width:34px;height:34px;display:grid;place-items:center;color:var(--dim)}
+.chat-input .ci-icon svg{width:20px;height:20px}
+.scenic-hero{height:180px;border-radius:var(--r);margin-bottom:14px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#7C3AED,#3B82F6)}
+.scenic-hero .sh-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.5));
+  display:flex;align-items:flex-end;padding:16px}
+.scenic-hero .sh-name{color:#fff;font-size:20px;font-weight:800}
+.scenic-hero .sh-rate{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.9);
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#F59E0B}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.info-cell{background:var(--surface);border-radius:var(--r-sm);padding:12px;text-align:center;border:1px solid var(--line)}
+.info-cell .ic-val{font-size:16px;font-weight:800;color:var(--key)}
+.info-cell .ic-label{font-size:11px;color:var(--dim);margin-top:2px}
+.scenic-section{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.scenic-section .ss-title{font-size:14.5px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.scenic-section .ss-body{font-size:13px;color:#4A4560;line-height:1.6}
+.play-card{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.play-card:last-child{border-bottom:0}
+.play-card .pc-img{width:70px;height:70px;border-radius:var(--r-sm);flex:none;
+  background:linear-gradient(135deg,#DDD6FE,#FCE7F3)}
+.play-card .pc-info{flex:1;min-width:0}
+.play-card .pc-name{font-size:14px;font-weight:700}
+.play-card .pc-desc{font-size:12px;color:var(--dim);margin-top:3px}
+.play-card .pc-price{font-size:15px;font-weight:800;color:var(--pink)}
+.rating-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.rating-row .stars{color:#F59E0B;font-size:14px;letter-spacing:2px}
+.rating-row .rt-text{font-size:13px;color:var(--dim)}
+.filter-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-row .f-chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:var(--surface);border:1px solid var(--line);color:var(--dim)}
+.filter-row .f-chip.on{background:var(--key);color:#fff;border-color:var(--key)}
+.disc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.disc-card{background:var(--surface);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.disc-card .dc-img{height:110px;background:linear-gradient(135deg,#DDD6FE,#FCE7F3);position:relative}
+.disc-card .dc-tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:2px 8px;
+  border-radius:6px;background:rgba(255,255,255,.9);color:var(--key)}
+.disc-card .dc-body{padding:10px}
+.disc-card .dc-name{font-size:13.5px;font-weight:700;line-height:1.3}
+.disc-card .dc-meta{font-size:11px;color:var(--dim);margin-top:4px;display:flex;justify-content:space-between}
+.cc-header{background:linear-gradient(135deg,var(--key),var(--pink));border-radius:var(--r);
+  padding:18px;color:#fff;margin-bottom:14px}
+.cc-header .cch-title{font-size:18px;font-weight:800}
+.cc-header .cch-sub{font-size:12.5px;opacity:.9;margin-top:4px}
+.cc-header .cch-btn{margin-top:12px;display:inline-block;padding:8px 18px;border-radius:999px;
+  background:#fff;color:var(--key);font-size:13px;font-weight:700}
+.want-card{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.want-card .wc-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.want-card .wc-title{font-size:15px;font-weight:800;margin-bottom:6px}
+.want-card .wc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.want-card .wc-meta span{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--dim)}
+.want-card .wc-actions{display:flex;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
+.want-card .wc-act{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--dim)}
+.want-card .wc-act svg{width:14px;height:14px}
+.want-card .wc-act.supported{color:var(--key)}
+.proj-hero{height:160px;border-radius:var(--r);margin-bottom:14px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#8B5CF6,#EC4899)}
+.proj-hero .ph-badge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:6px;background:rgba(255,255,255,.9);color:var(--key)}
+.proj-hero .ph-title{position:absolute;bottom:14px;left:14px;right:14px;color:#fff;font-size:18px;font-weight:800}
+.stage-flow{display:flex;gap:0;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.stage-flow::-webkit-scrollbar{display:none}
+.stage-node{flex:0 0 auto;text-align:center;position:relative;padding:0 12px}
+.stage-node .sn-dot{width:28px;height:28px;border-radius:50%;background:var(--surface-2);color:var(--dim);
+  display:grid;place-items:center;font-size:12px;font-weight:700;margin:0 auto 6px;border:2px solid var(--line)}
+.stage-node.done .sn-dot{background:var(--key);color:#fff;border-color:var(--key)}
+.stage-node.active .sn-dot{background:var(--key-bg);color:var(--key);border-color:var(--key)}
+.stage-node .sn-label{font-size:10.5px;color:var(--dim);white-space:nowrap}
+.stage-node.done .sn-label{color:var(--ink);font-weight:600}
+.proj-info{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.proj-info .pi-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.proj-info .pi-row:last-child{border-bottom:0}
+.proj-info .pi-label{color:var(--dim)}
+.proj-info .pi-val{font-weight:600}
+.session-card{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line);
+  display:flex;align-items:center;gap:12px}
+.session-card .sc-info{flex:1}
+.session-card .sc-name{font-size:14px;font-weight:700}
+.session-card .sc-time{font-size:12px;color:var(--dim);margin-top:3px}
+.session-card .sc-price{font-size:16px;font-weight:800;color:var(--pink)}
+.session-card .sc-buy{padding:8px 16px;border-radius:999px;background:var(--key);color:#fff;font-size:12.5px;font-weight:700}
+.bottom-cta{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;gap:12px;align-items:center;
+  padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--surface);border-top:1px solid var(--line)}
+.bottom-cta .bc-price{font-size:18px;font-weight:800;color:var(--pink)}
+.bottom-cta .bc-price small{font-size:11px;color:var(--dim);font-weight:500}
+.bottom-cta .bc-btn{margin-left:auto;padding:12px 28px;border-radius:999px;background:linear-gradient(135deg,var(--key),var(--pink));
+  color:#fff;font-size:14px;font-weight:700}
+.trip-tab{display:flex;background:var(--surface);border-radius:999px;padding:3px;margin-bottom:14px;border:1px solid var(--line)}
+.trip-tab button{flex:1;padding:8px;border-radius:999px;font-size:13px;color:var(--dim);font-weight:600}
+.trip-tab button.on{background:var(--key);color:#fff}
+.order-card{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.order-card .oc-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+  padding-bottom:10px;border-bottom:1px solid var(--line)}
+.order-card .oc-status{font-size:12px;font-weight:700;color:var(--key)}
+.order-card .oc-no{font-size:11px;color:var(--dim)}
+.order-card .oc-body{display:flex;gap:12px;margin-bottom:12px}
+.order-card .oc-img{width:60px;height:60px;border-radius:var(--r-sm);flex:none;
+  background:linear-gradient(135deg,#DDD6FE,#FCE7F3)}
+.order-card .oc-info{flex:1;min-width:0}
+.order-card .oc-name{font-size:14px;font-weight:700}
+.order-card .oc-time{font-size:12px;color:var(--dim);margin-top:4px}
+.order-card .oc-actions{display:flex;gap:8px;justify-content:flex-end}
+.order-card .oc-btn{padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600}
+.order-card .oc-btn.primary{background:var(--key);color:#fff}
+.order-card .oc-btn.ghost{background:var(--surface-2);color:var(--dim)}
+.msg-cat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.msg-cat-item{text-align:center}
+.msg-cat-item .mci-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  margin:0 auto 6px;color:#fff;position:relative}
+.msg-cat-item .mci-icon .dot{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;background:var(--pink);color:#fff;font-size:10px;font-weight:700;line-height:16px}
+.msg-cat-item .mci-label{font-size:11.5px;font-weight:600}
+.msg-list .ml-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.msg-list .ml-item:last-child{border-bottom:0}
+.ml-item .ml-icon{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.ml-item .ml-info{flex:1;min-width:0}
+.ml-item .ml-title{font-size:14px;font-weight:700;display:flex;justify-content:space-between}
+.ml-item .ml-time{font-size:11px;color:var(--dim);font-weight:500}
+.ml-item .ml-desc{font-size:12.5px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-header{background:linear-gradient(135deg,var(--key),#9333EA);border-radius:var(--r);
+  padding:20px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.profile-header .ph-row{display:flex;align-items:center;gap:14px}
+.profile-header .ph-avatar{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.25);
+  display:grid;place-items:center;font-size:22px;font-weight:800;border:2px solid rgba(255,255,255,.4)}
+.profile-header .ph-name{font-size:18px;font-weight:800}
+.profile-header .ph-id{font-size:12px;opacity:.8;margin-top:3px}
+.profile-header .ph-verify{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11px;
+  padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:600}
+.profile-stats{display:flex;gap:0;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}
+.profile-stats .ps-item{flex:1;text-align:center}
+.profile-stats .ps-val{font-size:18px;font-weight:800}
+.profile-stats .ps-label{font-size:11px;opacity:.8;margin-top:2px}
+.menu-group{background:var(--surface);border-radius:var(--r);margin-bottom:12px;overflow:hidden;border:1px solid var(--line)}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
+.menu-item:last-child{border-bottom:0}
+.menu-item .mi-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.menu-item .mi-label{flex:1;font-size:14px;font-weight:600}
+.menu-item .mi-arrow{color:var(--dim)}
+.menu-item .mi-arrow svg{width:16px;height:16px}
+.menu-item .mi-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--key-bg);color:var(--key);font-weight:600}
+.compliance{text-align:center;padding:16px 0 8px;font-size:11.5px;color:var(--dim)}
+.compliance a{color:var(--dim);text-decoration:none;margin:0 6px}
+.login-page{position:absolute;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .35s var(--ease)}
+.login-page.on{transform:translateY(0)}
+.login-hero{height:220px;background:linear-gradient(135deg,var(--key) 0%,#9333EA 50%,var(--pink) 100%);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;position:relative;overflow:hidden}
+.login-hero .lh-logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.2);
+  display:grid;place-items:center;font-size:32px;font-weight:800;margin-bottom:14px;backdrop-filter:blur(4px)}
+.login-hero .lh-title{font-size:24px;font-weight:800}
+.login-hero .lh-sub{font-size:13px;opacity:.85;margin-top:6px}
+.login-body{flex:1;padding:28px 24px;overflow-y:auto}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:13px;font-weight:600;color:var(--dim);margin-bottom:8px}
+.login-field .lf-input{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:0 14px}
+.login-field .lf-input input{flex:1;border:0;outline:0;background:none;padding:14px 0;font-size:15px;color:var(--ink)}
+.login-field .lf-code{padding:8px 14px;font-size:13px;font-weight:600;color:var(--key);border-left:1px solid var(--line)}
+.login-btn{width:100%;padding:15px;border-radius:12px;background:linear-gradient(135deg,var(--key),var(--pink));
+  color:#fff;font-size:15px;font-weight:700;margin-top:8px}
+.login-agree{text-align:center;font-size:11.5px;color:var(--dim);margin-top:16px;line-height:1.6}
+.login-agree a{color:var(--key);text-decoration:none}
+.scrim{position:absolute;inset:0;z-index:88;background:rgba(30,27,46,.44);opacity:0;
+  pointer-events:none;transition:opacity .26s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal{position:absolute;left:0;right:0;bottom:0;z-index:90;background:var(--surface);
+  border-radius:20px 20px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);
+  max-height:82%;overflow-y:auto;transform:translateY(100%);transition:transform .3s var(--ease)}
+.modal.on{transform:none}
+.modal .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+.modal .m-title{font-size:17px;font-weight:800;margin-bottom:16px}
+.modal .m-field{margin-bottom:14px}
+.modal .m-field label{display:block;font-size:12.5px;font-weight:600;color:var(--dim);margin-bottom:6px}
+.modal .m-field input,.modal .m-field textarea{width:100%;border:1px solid var(--line);border-radius:10px;
+  padding:11px 14px;font-size:14px;background:var(--bg);outline:0;color:var(--ink);font-family:inherit}
+.modal .m-field textarea{height:80px;resize:none}
+.modal .m-submit{width:100%;padding:13px;border-radius:10px;background:var(--key);color:#fff;font-size:14px;font-weight:700;margin-top:6px}
+.toast{position:absolute;left:50%;bottom:calc(var(--tab) + 24px);z-index:99;transform:translate(-50%,14px);
+  opacity:0;pointer-events:none;max-width:78%;padding:11px 18px;border-radius:999px;
+  background:rgba(30,27,46,.92);color:#fff;font-size:13.5px;line-height:1.5;
+  transition:opacity .28s var(--ease),transform .28s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ticket-card{background:linear-gradient(135deg,var(--key),#9333EA);border-radius:var(--r);
+  padding:20px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.ticket-card .tc-name{font-size:16px;font-weight:800;margin-bottom:4px}
+.ticket-card .tc-time{font-size:12px;opacity:.85}
+.ticket-card .tc-code{margin:16px 0;background:#fff;border-radius:10px;padding:16px;display:grid;place-items:center}
+.ticket-card .tc-code .qr{width:120px;height:120px;background:repeating-linear-gradient(90deg,#1E1B2E 0,#1E1B2E 4px,transparent 4px,transparent 8px),
+  repeating-linear-gradient(0deg,#1E1B2E 0,#1E1B2E 4px,transparent 4px,transparent 8px);border-radius:4px}
+.ticket-card .tc-user{font-size:13px;text-align:center;margin-top:10px;font-weight:600}
+.ticket-card::before,.ticket-card::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;
+  background:var(--bg);top:50%;transform:translateY(-50%)}
+.ticket-card::before{left:-12px}
+.ticket-card::after{right:-12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage"><div id="app">
+  <div class="notch"></div>
+  <div class="statusbar"><span>14:28</span><span class="sb-r"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span></div>
+  <div class="topbar" id="topbar">
+    <div><div class="title" id="tbTitle">社区</div><div class="subtitle" id="tbSub">发现身边的旅行灵感</div></div>
+    <div class="actions"><button class="icon-btn" id="btnMsg" aria-label="消息"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M56 64h144a8 8 0 0 1 8 8v88a8 8 0 0 1-8 8H96l-40 32V72a8 8 0 0 1 8-8z"/></svg></button></div>
+  </div>
+  <div id="flow">
+    <section class="panel" data-panel="community">
+      <div class="banner"><div class="bn-content"><span class="bn-tag">官方活动</span><div class="bn-title">云南非遗剪艺共创季</div><div class="bn-sub">发布你的创意，赢取署名荣誉与体验券</div></div><div class="dots"><span class="on"></span><span></span><span></span></div></div>
+      <div class="sort-bar"><div class="seg"><button class="on" data-sort="hot">热门</button><button data-sort="new">最新</button></div></div>
+      <div class="topics"><span class="chip on">全部</span><span class="chip">旅行攻略</span><span class="chip">美食探店</span><span class="chip">摄影分享</span><span class="chip">亲子游</span><span class="chip">非遗体验</span><span class="chip">户外徒步</span></div>
+      <article class="post">
+        <div class="post-hd"><div class="avatar a1">林</div><div class="meta"><div class="name">林小野</div><div class="time">2小时前 · 昆明</div></div><span class="topic-tag">旅行攻略</span></div>
+        <div class="post-title">翠湖公园的红嘴鸥又回来了！最佳观赏时间攻略</div>
+        <div class="post-body">每年冬天红嘴鸥都会从西伯利亚飞来翠湖，今年比往年早了一周。早上8-10点是最佳投喂时间，记得带面包…</div>
+        <div class="post-img">翠湖红嘴鸥实景</div>
+        <div class="post-actions"><button class="act liked" data-like><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg><span>328</span></button><button class="act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M56 72h144v88H96l-40 32V72z"/></svg><span>56</span></button><button class="act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="32"/><path d="M128 48v16M128 192v16M48 128h16M192 128h16"/></svg><span>分享</span></button></div>
+      </article>
+      <article class="post">
+        <div class="post-hd"><div class="avatar a2">苏</div><div class="meta"><div class="name">苏晚晴</div><div class="time">5小时前 · 大理</div></div><span class="topic-tag">非遗体验</span></div>
+        <div class="post-title">参加了剪艺新生的扎染体验，太治愈了！</div>
+        <div class="post-body">在周城村跟着白族阿婆学了一下午扎染，从捆扎到染色到拆线，每一步都充满惊喜。成品可以带走当纪念…</div>
+        <div class="post-actions"><button class="act" data-like><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg><span>189</span></button><button class="act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M56 72h144v88H96l-40 32V72z"/></svg><span>34</span></button><button class="act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="32"/><path d="M128 48v16M128 192v16M48 128h16M192 128h16"/></svg><span>分享</span></button></div>
+      </article>
+      <article class="post">
+        <div class="post-hd"><div class="avatar a3">陈</div><div class="meta"><div class="name">陈屿风</div><div class="time">昨天 · 丽江</div></div><span class="topic-tag">户外徒步</span></div>
+        <div class="post-title">虎跳峡高路徒步完整攻略（附装备清单）</div>
+        <div class="post-body">两天一夜的高路徒步，从桥头到中虎跳再到 Tina's，全程风景震撼。建议10-11月去，天气好能见度高…</div>
+        <div class="post-actions"><button class="act" data-like><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg><span>512</span></button><button class="act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M56 72h144v88H96l-40 32V72z"/></svg><span>87</span></button><button class="act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="32"/><path d="M128 48v16M128 192v16M48 128h16M192 128h16"/></svg><span>分享</span></button></div>
+      </article>
+    </section>
+    <section class="panel" data-panel="apps" hidden>
+      <div class="app-search"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><circle cx="116" cy="116" r="72"/><path d="M168 168l36 36"/></svg><span>搜索功能、景区、玩法</span></div>
+      <div class="app-grid">
+        <div class="app-item" data-page="discover"><div class="app-icon i1"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="96"/><path d="M96 96l32-16 16 32-32 16z"/><path d="M160 160l-32 16-16-32 32-16z"/></svg></div><div class="app-label">发现</div></div>
+        <div class="app-item" data-page="cocreate"><div class="app-icon i2"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg></div><div class="app-label">共创广场</div></div>
+        <div class="app-item" data-page="trips"><div class="app-icon i3"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="56" width="176" height="144" rx="12"/><path d="M40 96h176M88 32v24M168 32v24"/></svg></div><div class="app-label">我的行程</div></div>
+        <div class="app-item" data-page="messages"><div class="app-icon i4"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M56 64h144a8 8 0 0 1 8 8v88a8 8 0 0 1-8 8H96l-40 32V72a8 8 0 0 1 8-8z"/></svg></div><div class="app-label">消息中心</div></div>
+        <div class="app-item"><div class="app-icon i5"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg></div><div class="app-label">我的收藏</div></div>
+        <div class="app-item"><div class="app-icon i6"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg></div><div class="app-label">我的权益</div></div>
+        <div class="app-item" data-modal="verify"><div class="app-icon i7"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M128 32l80 32v56c0 48-32 80-80 104-48-24-80-56-80-104V64z"/><path d="M96 128l24 24 48-48"/></svg></div><div class="app-label">实名认证</div></div>
+        <div class="app-item" data-page="profile"><div class="app-icon i8"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="96" r="40"/><path d="M56 208c0-36 32-64 72-64s72 28 72 64"/></svg></div><div class="app-label">我的</div></div>
+      </div>
+      <div class="section-title">最近使用 <span class="more">查看全部</span></div>
+      <div class="recent-card" data-page="project"><div class="rc-icon" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"><svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg></div><div class="rc-info"><div class="rc-name">纳西东巴文体验工坊</div><div class="rc-desc">内测报名中 · 已有 128 人支持</div></div></div>
+      <div class="recent-card" data-page="scenic"><div class="rc-icon" style="background:linear-gradient(135deg,#3B82F6,#60A5FA)"><svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M40 208l56-80 40 56 32-40 48 64z"/><circle cx="184" cy="72" r="20"/></svg></div><div class="rc-info"><div class="rc-name">石林风景区</div><div class="rc-desc">5A景区 · 开放中</div></div></div>
+    </section>
+    <section class="panel" data-panel="contacts" hidden>
+      <div class="contact-search"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><circle cx="116" cy="116" r="72"/><path d="M168 168l36 36"/></svg><span>搜索手机号 / 昵称</span></div>
+      <div class="friend-rec"><div class="fr-title"><svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg>新朋友推荐</div>
+        <div class="fr-list">
+          <div class="fr-card"><div class="avatar a2">阿</div><div class="fr-name">阿诗玛</div><div class="fr-add"><svg viewBox="0 0 256 256"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg></div></div>
+          <div class="fr-card"><div class="avatar a3">段</div><div class="fr-name">段小渔</div><div class="fr-add"><svg viewBox="0 0 256 256"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg></div></div>
+          <div class="fr-card"><div class="avatar a4">木</div><div class="fr-name">木棉花</div><div class="fr-add"><svg viewBox="0 0 256 256"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg></div></div>
+          <div class="fr-card"><div class="avatar a1">白</div><div class="fr-name">白沙古镇</div><div class="fr-add"><svg viewBox="0 0 256 256"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg></div></div>
+        </div>
+      </div>
+      <div class="req-card"><div class="avatar a3">李</div><div class="req-info"><div class="req-name">李向北</div><div class="req-msg">我是你的大学同学，加个好友～</div></div><div class="req-actions"><button class="btn-reject">拒绝</button><button class="btn-accept">同意</button></div></div>
+      <div class="section-title">我的好友 <span class="more">8 位</span></div>
+      <div class="contact-list">
+        <div class="cl-item" data-page="chat"><div class="avatar a1">林</div><div class="cl-info"><div class="cl-name">林小野</div><div class="cl-msg">好的！那周六早上见～</div></div><div class="cl-right"><div class="cl-time">14:02</div><div class="badge">2</div></div></div>
+        <div class="cl-item" data-page="chat"><div class="avatar a2">苏</div><div class="cl-info"><div class="cl-name">苏晚晴</div><div class="cl-msg">[图片] 这是我做的扎染成品</div></div><div class="cl-right"><div class="cl-time">12:30</div></div></div>
+        <div class="cl-item" data-page="chat"><div class="avatar a3">陈</div><div class="cl-info"><div class="cl-name">陈屿风</div><div class="cl-msg">徒步装备清单我发你了</div></div><div class="cl-right"><div class="cl-time">昨天</div><div class="badge">5</div></div></div>
+        <div class="cl-item" data-page="chat"><div class="avatar a4">叶</div><div class="cl-info"><div class="cl-name">叶水金</div><div class="cl-msg">剪艺项目的资料发你邮箱了</div></div><div class="cl-right"><div class="cl-time">昨天</div></div></div>
+        <div class="cl-item" data-page="chat"><div class="avatar a1">张</div><div class="cl-info"><div class="cl-name">张同学</div><div class="cl-msg">周末一起去翠湖看海鸥吗？</div></div><div class="cl-right"><div class="cl-time">周一</div></div></div>
+      </div>
+    </section>
+  </div>
+  <button class="fab" id="fabPost" aria-label="发帖"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M128 56v144M56 128h144"/></svg></button>
+  <nav class="tabbar" role="tablist">
+    <button class="on" data-go="community"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M56 72h144v88H96l-40 32V72z"/></svg>社区</button>
+    <button data-go="apps"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="48" y="48" width="64" height="64" rx="12"/><rect x="144" y="48" width="64" height="64" rx="12"/><rect x="48" y="144" width="64" height="64" rx="12"/><rect x="144" y="144" width="64" height="64" rx="12"/></svg>游愿</button>
+    <button data-go="contacts"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="104" cy="96" r="32"/><path d="M32 208c0-32 32-56 72-56s72 24 72 56"/><path d="M168 80h48M192 56v48"/></svg>联系人</button>
+  </nav>
+  <div class="page chat-page" data-page="chat">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">林小野</div><button class="icon-btn" style="width:34px;height:34px"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><circle cx="128" cy="128" r="12"/><circle cx="56" cy="128" r="12"/><circle cx="200" cy="128" r="12"/></svg></button></div>
+    <div class="chat-body">
+      <div class="msg-row"><div class="avatar a1">林</div><div class="bubble them">嗨！周六一起去翠湖看红嘴鸥吗？听说今年来得特别早～</div></div>
+      <div class="msg-row me"><div class="avatar a4">我</div><div class="bubble me">好啊！几点集合？<div class="read-tag">已读</div></div></div>
+      <div class="msg-row"><div class="avatar a1">林</div><div class="bubble them">早上8点在南门见吧，那时候光线最好，适合拍照</div></div>
+      <div class="msg-row me"><div class="avatar a4">我</div><div class="bubble me">没问题！我带面包去喂海鸥<div class="read-tag">已读</div></div></div>
+      <div class="msg-row"><div class="avatar a1">林</div><div class="bubble them">好的！那周六早上见～</div></div>
+    </div>
+    <div class="chat-input"><div class="ci-icon"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="96"/><path d="M88 104s8-16 24-16 24 16 24 16M120 144c0 8 8 16 16 16s16-8 16-16"/></svg></div><div class="ci-field">说点什么…</div><div class="ci-icon"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="48" y="56" width="160" height="144" rx="12"/><circle cx="96" cy="112" r="16"/><path d="M48 168l48-40 40 32 32-24 40 32"/></svg></div><button class="ci-btn"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M48 128l160-80-48 160-40-72z"/></svg></button></div>
+  </div>
+  <div class="page" data-page="scenic">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">景区详情</div></div>
+    <div class="page-body">
+      <div class="scenic-hero"><div class="sh-rate">★ 4.8</div><div class="sh-overlay"><div class="sh-name">石林风景区</div></div></div>
+      <div class="info-grid"><div class="info-cell"><div class="ic-val">08:00</div><div class="ic-label">开放时间</div></div><div class="info-cell"><div class="ic-val">¥130</div><div class="ic-label">门票起</div></div><div class="info-cell"><div class="ic-val">5A</div><div class="ic-label">景区等级</div></div></div>
+      <div class="scenic-section"><div class="ss-title">景区介绍</div><div class="ss-body">石林风景区是世界自然遗产，被誉为"天下第一奇观"。景区由大石林、小石林、步哨山等片区组成，以喀斯特地貌景观著称。</div></div>
+      <div class="scenic-section"><div class="ss-title">可购买玩法</div>
+        <div class="play-card"><div class="pc-img"></div><div class="pc-info"><div class="pc-name">石林一日游 · 含导游讲解</div><div class="pc-desc">含门票 + 电瓶车 + 专业导游</div></div><div class="pc-price">¥198</div></div>
+        <div class="play-card"><div class="pc-img" style="background:linear-gradient(135deg,#FCE7F3,#FEF3C7)"></div><div class="pc-info"><div class="pc-name">彝族篝火晚会体验</div><div class="pc-desc">夜间特色活动 · 含晚餐</div></div><div class="pc-price">¥128</div></div>
+      </div>
+      <div class="scenic-section"><div class="ss-title">征集创意</div><div class="ss-body" style="color:var(--key);font-weight:600">+ 发布你的创意玩法，入选可获得收益分成</div></div>
+      <div class="scenic-section"><div class="ss-title">游客评价</div><div class="rating-row"><div class="stars">★★★★★</div><div class="rt-text">4.8分 · 2,341条评价</div></div><div class="rating-row"><div class="stars">★★★★☆</div><div class="rt-text">景色壮观，就是人有点多</div></div></div>
+    </div>
+  </div>
+  <div class="page" data-page="discover">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">发现</div></div>
+    <div class="page-body">
+      <div class="filter-row"><span class="f-chip on">全部</span><span class="f-chip">景区</span><span class="f-chip">玩法</span><span class="f-chip">共创项目</span><span class="f-chip">美食</span><span class="f-chip">住宿</span></div>
+      <div class="disc-grid">
+        <div class="disc-card" data-page="scenic"><div class="dc-img"><span class="dc-tag">5A景区</span></div><div class="dc-body"><div class="dc-name">石林风景区</div><div class="dc-meta"><span>★ 4.8</span><span>¥130起</span></div></div></div>
+        <div class="disc-card"><div class="dc-img" style="background:linear-gradient(135deg,#FCE7F3,#FEF3C7)"><span class="dc-tag">特色玩法</span></div><div class="dc-body"><div class="dc-name">白族扎染体验</div><div class="dc-meta"><span>周城村</span><span>¥88</span></div></div></div>
+        <div class="disc-card" data-page="project"><div class="dc-img" style="background:linear-gradient(135deg,#DBEAFE,#DDD6FE)"><span class="dc-tag">共创中</span></div><div class="dc-body"><div class="dc-name">东巴文体验工坊</div><div class="dc-meta"><span>128人支持</span><span>内测中</span></div></div></div>
+        <div class="disc-card"><div class="dc-img" style="background:linear-gradient(135deg,#D1FAE5,#FCE7F3)"><span class="dc-tag">户外</span></div><div class="dc-body"><div class="dc-name">虎跳峡徒步</div><div class="dc-meta"><span>★ 4.9</span><span>¥268</span></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="page" data-page="cocreate">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">共创广场</div></div>
+    <div class="page-body">
+      <div class="cc-header"><div class="cch-title">有想法，一起玩</div><div class="cch-sub">发布「我想玩」，让景区和创作者看见你</div><button class="cch-btn" data-modal="wantplay">+ 发布我想玩</button></div>
+      <div class="want-card"><div class="wc-hd"><div class="avatar a2">苏</div><div class="meta"><div class="name">苏晚晴</div><div class="time">3小时前</div></div></div><div class="wc-title">我想玩 · 洱海骑行日落之旅</div><div class="wc-meta"><span>大理洱海</span><span>户外骑行</span><span>4-6人</span><span>¥150内</span><span>半天</span><span>周末</span></div><div class="post-body" style="margin-bottom:0">希望能沿着洱海骑行，在才村码头看日落，最好有摄影师跟拍…</div><div class="wc-actions"><button class="wc-act supported"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M56 128l48 48 96-96"/></svg>支持 86</button><button class="wc-act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg>收藏</button><button class="wc-act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M56 72h144v88H96l-40 32V72z"/></svg>评论 12</button></div></div>
+      <div class="want-card"><div class="wc-hd"><div class="avatar a3">陈</div><div class="meta"><div class="name">陈屿风</div><div class="time">昨天</div></div></div><div class="wc-title">我想玩 · 丽江古城非遗手作一日游</div><div class="wc-meta"><span>丽江古城</span><span>手作体验</span><span>2-4人</span><span>¥300内</span><span>一天</span><span>任意</span></div><div class="post-body" style="margin-bottom:0">想体验东巴纸制作、银器锻造和纳西刺绣，最好有传承人亲自教学…</div><div class="wc-actions"><button class="wc-act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M56 128l48 48 96-96"/></svg>支持 52</button><button class="wc-act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg>收藏</button><button class="wc-act"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M56 72h144v88H96l-40 32V72z"/></svg>评论 8</button></div></div>
+    </div>
+  </div>
+  <div class="page" data-page="project">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">项目详情</div></div>
+    <div class="page-body" style="padding-bottom:80px">
+      <div class="proj-hero"><div class="ph-badge">内测报名中</div><div class="ph-title">纳西东巴文体验工坊</div></div>
+      <div class="stage-flow"><div class="stage-node done"><div class="sn-dot">✓</div><div class="sn-label">创意征集</div></div><div class="stage-node done"><div class="sn-dot">✓</div><div class="sn-label">方案评审</div></div><div class="stage-node active"><div class="sn-dot">3</div><div class="sn-label">内测招募</div></div><div class="stage-node"><div class="sn-dot">4</div><div class="sn-label">正式上线</div></div><div class="stage-node"><div class="sn-dot">5</div><div class="sn-label">收益结算</div></div></div>
+      <div class="proj-info"><div class="pi-row"><span class="pi-label">项目来源</span><span class="pi-val">游客共创</span></div><div class="pi-row"><span class="pi-label">目标游客</span><span class="pi-val">文化爱好者 · 亲子</span></div><div class="pi-row"><span class="pi-label">责任主体</span><span class="pi-val">丽江文旅集团</span></div><div class="pi-row"><span class="pi-label">支持人数</span><span class="pi-val" style="color:var(--key)">128 人</span></div></div>
+      <div class="section-title">可选场次</div>
+      <div class="session-card"><div class="sc-info"><div class="sc-name">8月23日（周六）上午场</div><div class="sc-time">09:00-12:00 · 剩余 8 席</div></div><div style="text-align:right"><div class="sc-price">¥128</div><button class="sc-buy" style="margin-top:6px">购票</button></div></div>
+      <div class="session-card"><div class="sc-info"><div class="sc-name">8月24日（周日）下午场</div><div class="sc-time">14:00-17:00 · 剩余 12 席</div></div><div style="text-align:right"><div class="sc-price">¥128</div><button class="sc-buy" style="margin-top:6px">购票</button></div></div>
+      <div class="scenic-section"><div class="ss-title">更新日志</div><div class="ss-body">v1.2 · 新增东巴文姓名定制服务<br>v1.1 · 调整体验时长为3小时<br>v1.0 · 项目正式立项</div></div>
+      <div class="scenic-section"><div class="ss-title">收益共享</div><div class="ss-body">创意提供者可获得项目净收益的 15% 分成，支持者可获得专属体验券。</div></div>
+    </div>
+    <div class="bottom-cta"><div class="bc-price">¥128<small>/人起</small></div><button class="bc-btn">立即报名</button></div>
+  </div>
+  <div class="page" data-page="trips">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">我的行程</div></div>
+    <div class="page-body">
+      <div class="trip-tab"><button class="on">全部</button><button>待出行</button><button>已完成</button><button>已退款</button></div>
+      <div class="order-card"><div class="oc-hd"><span class="oc-status">待出行</span><span class="oc-no">订单号 YW20260818001</span></div><div class="oc-body"><div class="oc-img"></div><div class="oc-info"><div class="oc-name">纳西东巴文体验工坊</div><div class="oc-time">8月23日 09:00 · 丽江古城</div><div class="oc-time" style="color:var(--key);margin-top:4px">×1人 · ¥128</div></div></div><div class="oc-actions"><button class="oc-btn ghost">申请发票</button><button class="oc-btn primary">查看凭证</button></div></div>
+      <div class="ticket-card"><div class="tc-name">纳西东巴文体验工坊</div><div class="tc-time">2026年8月23日 09:00 · 上午场</div><div class="tc-code"><div class="qr"></div></div><div class="tc-user">核销人：叶水金</div></div>
+      <div class="order-card"><div class="oc-hd"><span class="oc-status" style="color:#10B981">已完成</span><span class="oc-no">订单号 YW20260810003</span></div><div class="oc-body"><div class="oc-img" style="background:linear-gradient(135deg,#FCE7F3,#FEF3C7)"></div><div class="oc-info"><div class="oc-name">白族扎染体验</div><div class="oc-time">8月10日 14:00 · 周城村</div></div></div><div class="oc-actions"><button class="oc-btn ghost">申请发票</button><button class="oc-btn primary">去评价</button></div></div>
+    </div>
+  </div>
+  <div class="page" data-page="messages">
+    <div class="page-top"><button class="back" data-back><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div class="pt-title">消息中心</div><button class="icon-btn" style="width:34px;height:34px;font-size:12px;font-weight:600;color:var(--key)">全部已读</button></div>
+    <div class="page-body">
+      <div class="msg-cat">
+        <div class="msg-cat-item"><div class="mci-icon" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"><svg width="22" height="22" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg><span class="dot">3</span></div><div class="mci-label">项目</div></div>
+        <div class="msg-cat-item"><div class="mci-icon" style="background:linear-gradient(135deg,#3B82F6,#60A5FA)"><svg width="22" height="22" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><rect x="40" y="56" width="176" height="144" rx="12"/><path d="M40 96h176"/></svg><span class="dot">1</span></div><div class="mci-label">订单</div></div>
+        <div class="msg-cat-item"><div class="mci-icon" style="background:linear-gradient(135deg,#F59E0B,#FBBF24)"><svg width="22" height="22" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M128 32l80 32v56c0 48-32 80-80 104-48-24-80-56-80-104V64z"/></svg></div><div class="mci-label">审核</div></div>
+        <div class="msg-cat-item"><div class="mci-icon" style="background:linear-gradient(135deg,#10B981,#34D399)"><svg width="22" height="22" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="128" cy="128" r="96"/><path d="M128 80v48l32 16"/></svg></div><div class="mci-label">系统</div></div>
+      </div>
+      <div class="msg-list">
+        <div class="ml-item"><div class="ml-icon" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"><svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg></div><div class="ml-info"><div class="ml-title">项目进展通知<span class="ml-time">10分钟前</span></div><div class="ml-desc">你支持的「东巴文体验工坊」已进入内测招募阶段</div></div></div>
+        <div class="ml-item"><div class="ml-icon" style="background:linear-gradient(135deg,#3B82F6,#60A5FA)"><svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><rect x="40" y="56" width="176" height="144" rx="12"/></svg></div><div class="ml-info"><div class="ml-title">购票成功<span class="ml-time">2小时前</span></div><div class="ml-desc">您已成功购买「东巴文体验工坊」8月23日场次</div></div></div>
+        <div class="ml-item"><div class="ml-icon" style="background:linear-gradient(135deg,#10B981,#34D399)"><svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M56 128l48 48 96-96"/></svg></div><div class="ml-info"><div class="ml-title">实名认证通过<span class="ml-time">昨天</span></div><div class="ml-desc">恭喜！您的实名认证已审核通过，可正常购票</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="page" data-page="profile">
+    <div class="page-top" style="background:transparent;border-bottom:0;position:absolute;z-index:6"><button class="back" data-back style="background:rgba(255,255,255,.2);color:#fff"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 56l-64 72 64 72"/></svg></button><div style="flex:1"></div><button class="icon-btn" style="background:rgba(255,255,255,.2);color:#fff;width:34px;height:34px"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><circle cx="128" cy="64" r="4"/><circle cx="128" cy="128" r="4"/><circle cx="128" cy="192" r="4"/></svg></button></div>
+    <div class="page-body" style="padding-top:0">
+      <div class="profile-header" style="margin:-16px -16px 14px;border-radius:0 0 24px 24px;padding-top:calc(env(safe-area-inset-top) + 60px)">
+        <div class="ph-row"><div class="ph-avatar">叶</div><div><div class="ph-name">叶水金</div><div class="ph-id">ID: YSJ20260818</div><div class="ph-verify"><svg width="12" height="12" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M56 128l48 48 96-96"/></svg>已实名认证</div></div></div>
+        <div class="profile-stats"><div class="ps-item"><div class="ps-val">12</div><div class="ps-label">我的创意</div></div><div class="ps-item"><div class="ps-val">28</div><div class="ps-label">收藏</div></div><div class="ps-item"><div class="ps-val">5</div><div class="ps-label">支持记录</div></div><div class="ps-item"><div class="ps-val">3</div><div class="ps-label">权益</div></div></div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item" data-modal="verify"><div class="mi-icon" style="background:linear-gradient(135deg,#06B6D4,#22D3EE)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M128 32l80 32v56c0 48-32 80-80 104-48-24-80-56-80-104V64z"/></svg></div><div class="mi-label">实名认证</div><span class="mi-badge">已认证</span><div class="mi-arrow"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M96 56l64 72-64 72"/></svg></div></div>
+        <div class="menu-item"><div class="mi-icon" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg></div><div class="mi-label">我的创意</div><div class="mi-arrow"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M96 56l64 72-64 72"/></svg></div></div>
+        <div class="menu-item" data-page="trips"><div class="mi-icon" style="background:linear-gradient(135deg,#3B82F6,#60A5FA)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><rect x="40" y="56" width="176" height="144" rx="12"/><path d="M40 96h176"/></svg></div><div class="mi-label">订单管理</div><div class="mi-arrow"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M96 56l64 72-64 72"/></svg></div></div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item"><div class="mi-icon" style="background:linear-gradient(135deg,#EC4899,#F472B6)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M208 88c0 48-80 96-80 96S48 136 48 88a40 40 0 0 1 80-8 40 40 0 0 1 80 8z"/></svg></div><div class="mi-label">收藏管理</div><div class="mi-arrow"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M96 56l64 72-64 72"/></svg></div></div>
+        <div class="menu-item"><div class="mi-icon" style="background:linear-gradient(135deg,#10B981,#34D399)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M56 128l48 48 96-96"/></svg></div><div class="mi-label">支持记录</div><div class="mi-arrow"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M96 56l64 72-64 72"/></svg></div></div>
+        <div class="menu-item"><div class="mi-icon" style="background:linear-gradient(135deg,#F59E0B,#FBBF24)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M128 32l28 60 64 8-48 44 14 64-58-32-58 32 14-64-48-44 64-8z"/></svg></div><div class="mi-label">我的权益</div><span class="mi-badge">3项可用</span><div class="mi-arrow"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><path d="M96 56l64 72-64 72"/></svg></div></div>
+      </div>
+      <div class="menu-group"><div class="menu-item" id="btnLogout"><div class="mi-icon" style="background:linear-gradient(135deg,#EF4444,#F87171)"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M96 176l-40-48 40-48M56 128h112M144 48h48a16 16 0 0 1 16 16v128a16 16 0 0 1-16 16h-48"/></svg></div><div class="mi-label" style="color:#EF4444">退出登录</div></div></div>
+      <div class="compliance"><a href="#">《用户协议》</a>·<a href="#">《隐私政策》</a></div>
+    </div>
+  </div>
+  <div class="login-page" id="loginPage">
+    <div class="login-hero"><div class="lh-logo">游</div><div class="lh-title">游愿</div><div class="lh-sub">发现 · 共创 · 分享你的旅行</div></div>
+    <div class="login-body">
+      <div class="login-field"><label>手机号</label><div class="lf-input"><input type="tel" placeholder="请输入手机号" value="138****8888"></div></div>
+      <div class="login-field"><label>验证码</label><div class="lf-input"><input type="text" placeholder="请输入验证码（开发固定码 123456）"><span class="lf-code">获取验证码</span></div></div>
+      <button class="login-btn" id="btnLogin">登录 / 注册</button>
+      <div class="login-agree">登录即代表同意<a href="#">《用户协议》</a>和<a href="#">《隐私政策》</a></div>
+    </div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="modal" id="modalPost"><div class="grab"></div><div class="m-title">发布新帖</div><div class="m-field"><label>标题</label><input type="text" placeholder="一句话分享你的旅行见闻"></div><div class="m-field"><label>正文</label><textarea placeholder="分享你的故事、攻略或问题…"></textarea></div><div class="m-field"><label>话题分类</label><input type="text" placeholder="选择话题，如：旅行攻略"></div><button class="m-submit">发布</button></div>
+  <div class="modal" id="modalVerify"><div class="grab"></div><div class="m-title">实名认证</div><div class="m-field"><label>真实姓名</label><input type="text" placeholder="请输入身份证上的姓名"></div><div class="m-field"><label>身份证号</label><input type="text" placeholder="按 GB 11643-1999 校验"></div><div style="font-size:11.5px;color:var(--dim);margin-bottom:14px;line-height:1.6">实名认证信息仅用于购票核销与权益发放，我们将严格保护您的隐私。</div><button class="m-submit">提交认证</button></div>
+  <div class="modal" id="modalWant"><div class="grab"></div><div class="m-title">发布「我想玩」</div><div class="m-field"><label>期望景区</label><input type="text" placeholder="如：大理洱海"></div><div class="m-field"><label>玩法类型</label><input type="text" placeholder="如：户外骑行"></div><div class="m-field"><label>期望同伴</label><input type="text" placeholder="如：4-6人"></div><div class="m-field"><label>预算价格</label><input type="text" placeholder="如：150元以内"></div><div class="m-field"><label>期望时长</label><input type="text" placeholder="如：半天"></div><div class="m-field"><label>期望时间</label><input type="text" placeholder="如：周末"></div><button class="m-submit">发布创意</button></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+<script>
+const toastEl=document.getElementById('toast');let toastT;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),1600);}
+const TB={community:{title:'社区',sub:'发现身边的旅行灵感'},apps:{title:'游愿',sub:'所有功能，一触即达'},contacts:{title:'联系人',sub:'与旅伴保持联系'}};
+const panels=[...document.querySelectorAll('.panel')];
+const tabs=[...document.querySelectorAll('.tabbar button')];
+const tbTitle=document.getElementById('tbTitle'),tbSub=document.getElementById('tbSub');
+const fab=document.getElementById('fabPost');
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on));});panels.forEach(p=>{p.hidden=p.dataset.panel!==b.dataset.go;});const t=TB[b.dataset.go];if(t){tbTitle.textContent=t.title;tbSub.textContent=t.sub;}fab.style.display=b.dataset.go==='community'?'grid':'none';document.getElementById('flow').scrollTop=0;});
+document.querySelectorAll('[data-like]').forEach(btn=>{btn.onclick=function(){const on=this.classList.toggle('liked');const span=this.querySelector('span');const n=parseInt(span.textContent);span.textContent=on?n+1:n-1;toast(on?'已点赞':'已取消点赞');};});
+document.querySelectorAll('.sort-bar .seg button').forEach(b=>{b.onclick=function(){this.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));this.classList.add('on');toast(this.dataset.sort==='hot'?'已切换到热门':'已切换到最新');};});
+document.querySelectorAll('.topics .chip').forEach(c=>{c.onclick=function(){this.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on');};});
+const pages=[...document.querySelectorAll('.page')];
+function openPage(id){const p=document.querySelector(`.page[data-page="${id}"]`);if(p)p.classList.add('on');}
+function closePage(){pages.forEach(p=>p.classList.remove('on'));}
+document.querySelectorAll('[data-page]').forEach(el=>{if(el.closest('.page')||el.closest('.tabbar'))return;el.onclick=function(e){e.stopPropagation();openPage(this.dataset.page);};});
+document.querySelectorAll('[data-back]').forEach(b=>{b.onclick=closePage;});
+const scrim=document.getElementById('scrim');
+const modals={post:document.getElementById('modalPost'),verify:document.getElementById('modalVerify'),wantplay:document.getElementById('modalWant')};
+function openModal(id){scrim.classList.add('on');if(modals[id])modals[id].classList.add('on');}
+function closeModal(){scrim.classList.remove('on');Object.values(modals).forEach(m=>m&&m.classList.remove('on'));}
+scrim.onclick=closeModal;
+document.querySelectorAll('[data-modal]').forEach(el=>{el.onclick=function(e){e.stopPropagation();openModal(this.dataset.modal);};});
+fab.onclick=()=>openModal('post');
+document.querySelectorAll('.m-submit').forEach(b=>{b.onclick=function(){closeModal();toast('提交成功，正在审核…');};});
+document.querySelectorAll('.btn-accept').forEach(b=>b.onclick=()=>{b.textContent='已同意';b.style.background='#10B981';toast('已同意好友申请');});
+document.querySelectorAll('.btn-reject').forEach(b=>b.onclick=()=>{toast('已拒绝');b.closest('.req-card').style.display='none';});
+document.querySelectorAll('.fr-add').forEach(b=>b.onclick=function(e){e.stopPropagation();this.style.background='var(--key)';this.querySelector('svg').setAttribute('fill','#fff');toast('好友申请已发送');});
+const loginPage=document.getElementById('loginPage');
+document.getElementById('btnLogin').onclick=()=>{loginPage.classList.remove('on');toast('登录成功');};
+document.getElementById('btnLogout').onclick=()=>{closePage();loginPage.classList.add('on');toast('已退出登录');};
+document.querySelectorAll('.sc-buy,.bc-btn').forEach(b=>{b.onclick=function(e){e.stopPropagation();toast('购票须先实名认证，正在跳转…');setTimeout(()=>openModal('verify'),600);};});
+window.__UI_CAPTURE__={reset:async()=>{closePage();closeModal();loginPage.classList.remove('on');const first=document.querySelector('.tabbar button');if(first)first.click();},states:[
+{id:'community',label:'社区首页'},
+{id:'apps',label:'游愿应用中心',go:async()=>document.querySelectorAll('.tabbar button')[1].click()},
+{id:'contacts',label:'联系人',go:async()=>document.querySelectorAll('.tabbar button')[2].click()},
+{id:'chat',label:'私聊界面',go:async()=>{document.querySelectorAll('.tabbar button')[2].click();await new Promise(r=>setTimeout(r,200));openPage('chat');}},
+{id:'scenic',label:'景区主页',go:async()=>{document.querySelectorAll('.tabbar button')[1].click();await new Promise(r=>setTimeout(r,200));openPage('scenic');}},
+{id:'cocreate',label:'共创广场',go:async()=>{document.querySelectorAll('.tabbar button')[1].click();await new Promise(r=>setTimeout(r,200));openPage('cocreate');}},
+{id:'project',label:'项目详情',go:async()=>{document.querySelectorAll('.tabbar button')[1].click();await new Promise(r=>setTimeout(r,200));openPage('project');}},
+{id:'trips',label:'行程管理',go:async()=>{document.querySelectorAll('.tabbar button')[1].click();await new Promise(r=>setTimeout(r,200));openPage('trips');}},
+{id:'messages',label:'消息中心',go:async()=>{document.querySelectorAll('.tabbar button')[1].click();await new Promise(r=>setTimeout(r,200));openPage('messages');}},
+{id:'profile',label:'我的',go:async()=>{document.querySelectorAll('.tabbar button')[1].click();await new Promise(r=>setTimeout(r,200));openPage('profile');}},
+{id:'login',label:'登录页',go:async()=>loginPage.classList.add('on')},
+{id:'post',label:'发帖弹窗',go:async()=>openModal('post')},
+{id:'verify',label:'实名认证',go:async()=>openModal('verify')}
+]};
+</script>
+</body>
+</html>

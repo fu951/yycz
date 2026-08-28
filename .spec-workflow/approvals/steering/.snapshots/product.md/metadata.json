@@ -1,0 +1,14 @@
+{
+  "filePath": ".spec-workflow/steering/product.md",
+  "currentVersion": 1,
+  "snapshots": [
+    {
+      "version": 1,
+      "filename": "snapshot-001.json",
+      "timestamp": "2026-08-16T07:22:37.660Z",
+      "trigger": "initial",
+      "approvalId": "approval_1786864957502_zofd4ez4k",
+      "approvalTitle": "游愿产品概述（product.md）审批"
+    }
+  ]
+}

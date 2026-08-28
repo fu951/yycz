@@ -1,0 +1,154 @@
+/* ============================================================
+   游愿设计令牌（Design Tokens）
+   紫色渐变主题 × 现代简约风格
+   一套令牌服务 H5，后续 Flutter 端复用同一设计语言
+   ============================================================ */
+
+:root {
+  /* ---------- 颜色：紫色渐变主色调 ---------- */
+  --color-bg-base: #F5F5F5;            /* 页面基底（浅灰） */
+  --color-bg-card: #FFFFFF;            /* 卡片背景（白色） */
+  --color-bg-input: #F5F5F5;           /* 输入框背景（浅灰） */
+
+  /* 主色渐变 */
+  --color-primary: #9B59B6;            /* 紫色 */
+  --color-primary-end: #E91E63;        /* 粉色 */
+  --gradient-primary: linear-gradient(135deg, #9B59B6, #E91E63);
+  --gradient-primary-horizontal: linear-gradient(90deg, #9B59B6, #E91E63);
+
+  /* 辅助色 */
+  --color-pink: #E91E63;               /* 粉色 */
+  --color-cyan: #00BCD4;               /* 青色 */
+  --color-green: #4CAF50;              /* 绿色 */
+  --color-orange: #FF9800;             /* 橙色 */
+  --color-purple: #9B59B6;             /* 紫色 */
+
+  /* 文字色 */
+  --color-text: #333333;               /* 主要文字 */
+  --color-text-secondary: #999999;     /* 次要文字 */
+  --color-text-disabled: #CCCCCC;      /* 禁用文字 */
+  --color-text-white: #FFFFFF;         /* 白色文字 */
+
+  /* 边框色 */
+  --color-border: #EEEEEE;             /* 边框 */
+  --color-border-soft: #F5F5F5;        /* 浅边框 */
+  --color-border-primary: #9B59B6;     /* 主色边框 */
+
+  /* 状态色 */
+  --color-success: #4CAF50;            /* 成功 */
+  --color-warning: #FF9800;            /* 警告 */
+  --color-danger: #F44336;             /* 危险 */
+  --color-info: #2196F3;               /* 信息 */
+
+  /* ---------- 圆角 ---------- */
+  --radius-sm: 8px;                    /* 小圆角 */
+  --radius-md: 12px;                   /* 中圆角 */
+  --radius-lg: 16px;                   /* 大圆角 */
+  --radius-xl: 24px;                   /* 特大圆角 */
+  --radius-pill: 999px;                /* 药丸形 */
+
+  /* ---------- 阴影 ---------- */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);           /* 轻阴影 */
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);          /* 中阴影 */
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);          /* 重阴影 */
+  --shadow-primary: 0 4px 12px rgba(155, 89, 182, 0.3); /* 主色阴影 */
+
+  /* ---------- 间距（4px 基准） ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ---------- 排版 ---------- */
+  --font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ---------- 动效 ---------- */
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --dur-fast: 0.15s;
+  --dur-normal: 0.25s;
+  --dur-slow: 0.35s;
+
+  /* ---------- 布局 ---------- */
+  --nav-height: 56px;
+  --tab-bar-height: 60px;
+  --content-max-width: 480px;
+  --console-max-width: 1160px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- 玻璃拟态参数（保留兼容） ---------- */
+  --glass-blur: 18px;
+  --glass-saturate: 1.35;
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-border-strong: rgba(255, 255, 255, 0.65);
+  --shadow-glass: 0 20px 40px -18px rgba(155, 89, 182, 0.25);
+  --shadow-glass-lg: 0 28px 60px -20px rgba(155, 89, 182, 0.3);
+  --shadow-fluent: var(--shadow-md);
+  --shadow-fluent-hover: var(--shadow-lg);
+  --shadow-input: var(--shadow-sm);
+}
+
+/* 深色主题 */
+[data-theme="dark"] {
+  --color-bg-base: #1A1A1A;
+  --color-bg-card: #2A2A2A;
+  --color-bg-input: #3A3A3A;
+  --color-text: #F5F5F5;
+  --color-text-secondary: #AAAAAA;
+  --color-text-disabled: #666666;
+  --color-border: #3A3A3A;
+  --color-border-soft: #2A2A2A;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* 响应式断点 */
+:root {
+  --breakpoint-xs: 320px;
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* 响应式工具类 */
+@media (max-width: 768px) {
+  :root {
+    --content-max-width: 100%;
+    --console-max-width: 100%;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  :root {
+    --content-max-width: 480px;
+    --console-max-width: 100%;
+  }
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --content-max-width: 480px;
+    --console-max-width: 1160px;
+  }
+}

@@ -1,0 +1,270 @@
+/* ============================================================
+   管理后台「微软简约扁平」主题（Microsoft Fluent Flat）
+   - 把管理后台（除桌面 .con-desktop / .sys-desktop 以外）的
+     全部 UI 平面化：微软蓝 #0078d4 · 中性灰面板 · 小圆角 · 扁平阴影
+   - 仅作用于 .con-app / .sys-app（工作台功能页）、
+     .console（管理端入口）、.pc-login（管理端登录）
+   - 桌面页不受影响（保持原有毛玻璃 + 背景图）
+   ============================================================ */
+
+.con-app,
+.sys-app,
+.console,
+.pc-login {
+  /* ---- 设计令牌：微软 Flat 覆盖（继承到所有后代） ---- */
+  --color-primary: #0078d4;              /* 微软蓝 */
+  --color-primary-hover: #106ebe;        /* 微软蓝 hover */
+  --color-accent: #0f6cbd;
+  --color-accent-warm: #ca5010;
+  --color-bg-base: #f5f5f5;              /* 中性灰页面底 */
+  --color-bg-glass: #f7f7f7;             /* 扁平浅灰面板 */
+  --color-bg-glass-strong: #ffffff;
+  --color-bg-glass-warm: #f7f7f7;
+  --color-text: #252423;
+  --color-text-secondary: #605e5c;
+  --color-text-disabled: #a19f9d;
+  --color-border: rgba(0, 0, 0, 0.12);
+  --color-border-soft: rgba(0, 0, 0, 0.10);
+  --color-danger: #d13438;
+
+  /* 小圆角（微软规范：按钮 4px · 卡片 8px·10px） */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+
+  /* 禁用毛玻璃 */
+  --glass-blur: 0;
+  --glass-saturate: 1;
+  --glass-border: rgba(0, 0, 0, 0.10);
+  --glass-border-strong: rgba(0, 0, 0, 0.14);
+
+  /* 扁平阴影（去光晕/去彩色投影） */
+  --shadow-glass: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-glass-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-fluent: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-fluent-hover: 0 2px 6px rgba(0, 0, 0, 0.12);
+  --shadow-input: none;
+}
+
+/* ============================================================
+   面板类：毛玻璃 → 扁平白色
+   ============================================================ */
+.con-app .glass,
+.con-app .glass-strong,
+.con-app .glass-card,
+.con-app .glass-nav,
+.sys-app .glass,
+.sys-app .glass-strong,
+.sys-app .glass-card,
+.sys-app .glass-nav,
+.console .glass,
+.console .glass-strong,
+.console .glass-card,
+.console .glass-nav,
+.pc-login .glass,
+.pc-login .glass-strong,
+.pc-login .glass-card,
+.pc-login .glass-nav {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-fluent);
+}
+
+.con-app .glass-card:active,
+.sys-app .glass-card:active,
+.console .glass-card:active,
+.pc-login .glass-card:active {
+  transform: none;
+}
+
+.con-app .glass-card--hover:hover,
+.sys-app .glass-card--hover:hover,
+.console .glass-card--hover:hover,
+.pc-login .glass-card--hover:hover {
+  transform: none;
+  box-shadow: var(--shadow-fluent-hover);
+  border-color: var(--glass-border-strong);
+}
+
+/* ============================================================
+   按钮：默认(中性) + 主按钮(微软蓝) 扁平化
+   ============================================================ */
+.con-app .glass-btn,
+.sys-app .glass-btn,
+.console .glass-btn,
+.pc-login .glass-btn {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #8a8886;
+  border-radius: var(--radius-sm);
+  color: #323130;
+  box-shadow: none;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.con-app .glass-btn:hover,
+.sys-app .glass-btn:hover,
+.console .glass-btn:hover,
+.pc-login .glass-btn:hover {
+  background: #f3f2f1;
+  border-color: #8a8886;
+  transform: none;
+}
+.con-app .glass-btn:active,
+.sys-app .glass-btn:active,
+.console .glass-btn:active,
+.pc-login .glass-btn:active {
+  transform: none;
+  background: #edebe9;
+}
+
+.con-app .glass-btn--primary,
+.sys-app .glass-btn--primary,
+.console .glass-btn--primary,
+.pc-login .glass-btn--primary {
+  background: #0078d4;
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+.con-app .glass-btn--primary:hover,
+.sys-app .glass-btn--primary:hover,
+.console .glass-btn--primary:hover,
+.pc-login .glass-btn--primary:hover {
+  background: #106ebe;
+  transform: none;
+  box-shadow: none;
+}
+.con-app .glass-btn--primary:active,
+.sys-app .glass-btn--primary:active,
+.console .glass-btn--primary:active,
+.pc-login .glass-btn--primary:active {
+  background: #005a9e;
+  transform: none;
+}
+
+.con-app .glass-btn--disabled,
+.con-app .glass-btn:disabled,
+.sys-app .glass-btn--disabled,
+.sys-app .glass-btn:disabled,
+.console .glass-btn--disabled,
+.console .glass-btn:disabled,
+.pc-login .glass-btn--disabled,
+.pc-login .glass-btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  filter: none;
+}
+
+/* ============================================================
+   输入框：扁平白底 + 中性描边 + 微软蓝聚焦
+   ============================================================ */
+.con-app .glass-input,
+.sys-app .glass-input,
+.console .glass-input,
+.pc-login .glass-input {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #8a8886;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: var(--color-text);
+}
+.con-app .glass-input:focus,
+.sys-app .glass-input:focus,
+.console .glass-input:focus,
+.pc-login .glass-input:focus {
+  border-color: #0078d4;
+  border-inline: 1px solid #0078d4;
+  box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.18);
+}
+
+/* ============================================================
+   徽标 / 标签：扁平浅灰
+   ============================================================ */
+.con-app .glass-badge,
+.sys-app .glass-badge,
+.console .glass-badge,
+.pc-login .glass-badge {
+  background: #f3f2f1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid transparent;
+  color: #605e5c;
+  border-radius: var(--radius-pill);
+}
+
+/* ============================================================
+   数据表格：扁平微软表格
+   ============================================================ */
+.con-app .data-table,
+.sys-app .data-table,
+.console .data-table,
+.pc-login .data-table {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #e1dfdd;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.con-app .data-table thead th,
+.sys-app .data-table thead th,
+.console .data-table thead th,
+.pc-login .data-table thead th {
+  background: #faf9f8;
+  color: #323130;
+  border-bottom: 1px solid #e1dfdd;
+}
+.con-app .data-table tbody td,
+.sys-app .data-table tbody td,
+.console .data-table tbody td,
+.pc-login .data-table tbody td {
+  border-bottom: 1px solid #edebe9;
+}
+.con-app .data-table tbody tr,
+.sys-app .data-table tbody tr,
+.console .data-table tbody tr,
+.pc-login .data-table tbody tr {
+  background: #ffffff;
+}
+.con-app .data-table tbody tr:nth-child(even),
+.sys-app .data-table tbody tr:nth-child(even),
+.console .data-table tbody tr:nth-child(even),
+.pc-login .data-table tbody tr:nth-child(even) {
+  background: #ffffff;
+}
+.con-app .data-table tbody tr:hover,
+.sys-app .data-table tbody tr:hover,
+.console .data-table tbody tr:hover,
+.pc-login .data-table tbody tr:hover {
+  background: #f3f2f1;
+}
+.con-app .data-table tbody tr:nth-child(even):hover,
+.sys-app .data-table tbody tr:nth-child(even):hover,
+.console .data-table tbody tr:nth-child(even):hover,
+.pc-login .data-table tbody tr:nth-child(even):hover {
+  background: #f3f2f1;
+}
+
+/* ============================================================
+   Flat 文本强调色（微软蓝 / 中性次级）
+   ============================================================ */
+.con-app .text-primary,
+.sys-app .text-primary,
+.console .text-primary,
+.pc-login .text-primary {
+  color: #0078d4 !important;
+}
+.con-app .text-secondary,
+.sys-app .text-secondary,
+.console .text-secondary,
+.pc-login .text-secondary {
+  color: #605e5c !important;
+}
